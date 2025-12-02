@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>メモ帳アプリ</title>
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <h1 class="app-title">メモ帳アプリ</h1>
+
+    <div class="form-group">
+      <label for="memoTitle">タイトル</label>
+      <input type="text" id="memoTitle" placeholder="タイトルを入力" />
+    </div>
+
+    <div class="form-group">
+      <label for="memoText">メモ内容</label>
+      <textarea id="memoText" rows="8" placeholder="ここにメモを書いてください"></textarea>
+    </div>
+
+    <div class="button-group">
+      <button id="saveBtn">保存する</button>
+      <button id="clearBtn" class="secondary">削除する</button>
+    </div>
+
+    <p id="statusMessage" class="status-message"></p>
+  </div>
+
+  <script>
+    // localStorageに保存する時のキー
+    const STORAGE_KEY = "simpleMemo";
+
+    // HTMLの要素を取得
+    const titleInput = document.getElementById("memoTitle");
+    const textArea = document.getElementById("memoText");
+    const saveBtn = document.getElementById("saveBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const statusMessage = document.getElementById("statusMessage");
+
+    // ページ読み込み時に保存済みのメモを読み込む
+    document.addEventListener("DOMContentLoaded", () => {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const memo = JSON.parse(saved);
+          titleInput.value = memo.title || "";
+          textArea.value = memo.text || "";
+          showMessage("保存済みのメモを読み込みました。");
+        } catch (e) {
+          console.error("JSONの読み込みに失敗しました:", e);
+        }
+      }
+    });
+
+    // メッセージ表示用の関数
+    function showMessage(text) {
+      statusMessage.textContent = text;
+      statusMessage.classList.add("visible");
+      // 2秒後にフェードアウト
+      setTimeout(() => {
+        statusMessage.classList.remove("visible");
+      }, 2000);
+    }
+
+    // 保存ボタン
+    saveBtn.addEventListener("click", () => {
+      const memo = {
+        title: titleInput.value,
+        text: textArea.value,
+        updatedAt: new Date().toISOString(),
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(memo));
+      showMessage("メモを保存しました。");
+    });
+
+    // 削除ボタン
+    clearBtn.addEventListener("click", () => {
+      const ok = confirm("本当にメモを削除しますか？");
+      if (!ok) return;
+
+      localStorage.removeItem(STORAGE_KEY);
+      titleInput.value = "";
+      textArea.value = "";
+      showMessage("メモを削除しました。");
+    });
+  </script>
+</body>
+</html>
